@@ -37,10 +37,11 @@ pub fn row_echelon_inplace<
 >(
     mut mat: ArrayViewMut2<T>,
     reduced: bool,
-) -> Vec<usize> {
+) -> [Vec<usize>; 2] {
     let (h, w) = mat.dim();
 
     let mut pivots = Vec::new();
+    let mut free_variables = Vec::new();
 
     for j in 0..w {
         let max_i = mat
@@ -55,6 +56,7 @@ pub fn row_echelon_inplace<
         let pivot_scalar = mat[[max_i, j]];
 
         if pivot_scalar.is_zero() {
+            free_variables.push(j);
             continue;
         }
 
@@ -94,7 +96,7 @@ pub fn row_echelon_inplace<
         }
     }
 
-    pivots
+    [pivots, free_variables]
 }
 
 #[cfg(test)]
